@@ -38,6 +38,7 @@ Decision Trees
 Logistic Regression
 Neural Networks
 
+Eşiği düşürdüğümüz zaman daha az FN , buna karşılık daha daha fazla FP(Gereksiz Alarm) olur. 
 
 
 
