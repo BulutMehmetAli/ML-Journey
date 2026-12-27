@@ -1,0 +1,1331 @@
+Week Two:
+
+Tabular data refers to information organized into a two-dimensional format with rows and columns, similar to what is seen in spreadsheets(elektronik tablo) or SQL database tables.
+Each row represents a unique observation, entity, or record—such as a customer, transaction, or time-based event—while each column corresponds to a variable or feature, like name, age, transaction amount, or date.This structural clarity makes tabular data easy to sort, filter, and analyze using standard tools. The format’s consistency supports efficient indexing, querying through SQL or pandas-like libraries, and compatibility(uyumluluk) with a wide range of statistical and machine learning methods. Because each field is explicitly defined and typed (e.g., numerical, categorical, Boolean), this structure lends itself well to transformations such as normalization, encoding, aggregation, and feature extraction—processes that are foundational to data science and analytics pipelines.
+
+Tabular data appears in a variety of file formats and storage systems.
+SQL Tables: Structured data stored in relational databases, allowing complex joins and transactions.Common sources of tabular data include enterprise resource planning (ERP) systems, customer relationship management (CRM) platforms, online surveys, e-commerce transaction logs, and financial systems. For example, a company’s sales history stored in a MySQL table or a government census(nüfus sayımı) report in CSV format would be considered tabular data.
+
+ERP (Enterprise Resource Planning / Kurumsal Kaynak Planlama), bir şirketin finans, satın alma, stok, üretim, satış ve insan kaynakları gibi temel iş süreçlerini tek bir merkezi veritabanında toplayan bütünleşik yönetim yazılımıdır. Amaç, departmanlar arasında veri kopukluğunu önlemek, tekrarlayan işleri otomatikleştirmek ve güncel verilerle karar almayı kolaylaştırmaktır.
+
+Tersine Mühendislik:
+
+Tersine mühendislik, mevcut bir ürünün ya da sistemin işleyişini, yapısını ve tasarımını analiz ederek onu yeniden oluşturma veya geliştirme sürecidir.
+Tersine mühendislik, var olan bir ürünün, cihazın, yazılımın veya sistemin nasıl çalıştığını, hangi parçalardan oluştuğunu ve nasıl üretildiğini geriye dönük analiz ederek iç yapısını çözme sürecidir. Klasik mühendislikte "fikir → tasarım → üretim" sırası işlerken, burada eldeki çalışan üründen yola çıkılır.
+Tersine mühendislik, farklı amaçlarla kullanılabilir. Bunların başında eski ya da arızalı bir ürünün yeniden üretilmesi gelir.
+Firmalar, rakiplerinin ürünlerini analiz ederek performans avantajı elde edebilirken, kullanıcılar da belirli bir cihazın nasıl çalıştığını öğrenerek sistemleri geliştirebilir.
+Tersine mühendislik süreci genellikle fiziksel ürünlerin veya dijital sistemlerin yapısının çözülmesiyle başlar. Fiziksel ürünlerde ilk adım, ürünü parçalara ayırmak ve her bileşenin işlevini analiz etmektir
+Yazılım sistemlerinde ise kaynak kodun çözümlenmesi, veri akışının izlenmesi ve algoritmaların analiz edilmesi yoluyla süreç yürütülür. Bu analizlerden elde edilen verilerle ürün ya yeniden üretilir ya da geliştirilerek piyasaya yeniden sunulur.
+
+Due to its well-defined structure, tabular data is the go-to input for supervised machine learning models such as logistic regression, decision trees, random forests, and gradient boosting algorithms. It supports feature engineering tasks like one-hot encoding, interaction term generation, and missing value imputation—all of which are essential for improving model performance.
+
+**Interaction term generation (etkileşim terimi üretme)**, iki veya daha fazla değişkeni, genellikle çarparak, birleştirip yeni bir feature oluşturmaktır. Feature engineering tekniklerinden biridir. Amacı, bir değişkenin etkisinin başka bir değişkene bağlı olduğu durumları modele göstermektir.
+
+**Örnek:** Ev fiyatı tahmin ediyorsun. Elinde `metrekare` ve `merkezde_mi` (0/1) var. Normal bir lineer model şöyledir:
+
+`fiyat = b0 + b1·metrekare + b2·merkezde_mi`
+
+Bu model, 1 m²'nin fiyata katkısını her yerde aynı varsayar. Oysa merkezde 1 m² daha pahalıdır. Etkileşim terimini ekleyelim:
+
+`fiyat = b0 + b1·metrekare + b2·merkezde_mi + b3·(metrekare × merkezde_mi)`
+
+Artık 1 m²'nin katkısı merkez dışında `b1`, merkezde `b1 + b3` olur.
+
+**Python'da:**
+
+```python
+# Elle
+df["m2_x_merkez"] = df["metrekare"] * df["merkezde_mi"]
+
+# Otomatik: tüm ikili çarpımlar
+from sklearn.preprocessing import PolynomialFeatures
+
+poly = PolynomialFeatures(degree=2, interaction_only=True, include_bias=False)
+X_new = poly.fit_transform(X)
+```
+
+`interaction_only=True` yalnızca `a·b` gibi çarpımları üretir. `False` olursa `a²`, `b²` de eklenir.
+
+**Ne zaman işe yarar?**
+- **Lineer ve lojistik regresyonda** çok faydalıdır, çünkü bu modeller etkileşimi kendiliğinden öğrenemez.
+- **Random Forest ve XGBoost gibi ağaç modellerinde** genelde daha az gerekir. Ağaçlar art arda bölünerek etkileşimleri büyük ölçüde yakalar, ama anlamlı bir çarpım veya oran yine de yardımcı olabilir.
+
+**Dikkat edilecekler:**
+- **Feature patlaması:** 100 feature'dan 4.950 ikili etkileşim çıkar, bu da overfitting riskini artırır. Mantıklı olanları seç veya Lasso gibi bir regularization kullan.
+- **Multicollinearity:** Çarpım, orijinal değişkenlerle yüksek korelasyonlu olabilir. Sürekli değişkenleri çarpmadan önce ortalamalarını çıkarmak (centering) bunu genelde azaltır.
+- **Ana değişkenleri çıkarma:** `a·b` eklediysen `a` ve `b` de modelde kalsın, yoksa katsayıları yorumlamak zorlaşır.
+
+Mülakatta sorulursa kısa cevabın şu olabilir: *"An interaction term lets the effect of one feature depend on the value of another."*
+
+What is Non-Tabular Data?
+
+Non-tabular data refers to data formats that do not fit neatly(temizce) into rows and columns. These are often referred to as unstructured or semi-structured data and include a wide array of content types.
+
+Structured vs Unstructured: Where Non-Tabular Fits
+In data classification, structured data refers to any data with a clear, fixed schema—most commonly tabular data with known fields and types. Unstructured data, by contrast, has no predefined format or consistent model, making it difficult to store and analyze using conventional(geleneksel, klasik) relational databases. Examples include free-form text, raw image files, and audio recordings. Semi-structured data sits in between. Formats like JSON, XML, or YAML contain tags or keys that define structure, but they are not constrained to a fixed table schema. For instance, a JSON object representing user activity logs may have different fields per user or nested attributes that vary in depth.
+
+Bu tür veriler genellikle MongoDB veya Elasticsearch gibi belge tabanlı NoSQL veritabanlarında depolanır. Tablolar halinde olmayan verilerin bu spektrumda nereye yer aldığını anlamak, uygun depolama sistemlerini (ör. blob depolama, NoSQL, vektör veritabanları), işleme araçlarını (ör. spaCy, OpenCV, Hugging Face, Librosa) ve makine öğrenimi modellerini (ör. metinler için transformers, görüntüler için CNN'ler, sesler için RNN'ler) seçmek açısından çok önemlidir. İşlenmesi daha karmaşık olsa da, tablo dışı veriler, yapılandırılmış veri kümelerinin tek başına sunamayacağı zengin, çok boyutlu içgörüler sağlar; bu da duygu analizi, anomali tespiti, otonom sürüş ve daha birçok alanda yeni uygulama olanakları sunar.
+
+Tablo verisi, satır ve sütunlardan oluşan veridir. Her satır bir örneği (mesela bir müşteriyi), her sütun ise anlamı belli bir özelliği (yaş, gelir, şehir) temsil eder. Görüntüdeki piksel komşuluğu veya metindeki kelime sırası gibi ayrıca öğrenilmesi gereken bir yapı yoktur, özellikler baştan tanımlıdır. Bu nedenle klasik makine öğrenmesi algoritmaları tablo verisinde çok iyi çalışır ve çoğu zaman derin öğrenmeye gerek kalmaz. Fiyat gibi sürekli bir değer tahmin edilecekse lineer regresyon, "müşteri ayrılır mı, ayrılmaz mı" gibi iki sınıflı problemlerde lojistik regresyon kullanılır. Daha karmaşık ilişkiler için karar ağaçları ya da çok sayıda ağacı birleştiren Random Forest, XGBoost ve LightGBM gibi topluluk (ensemble) yöntemleri tercih edilir.
+
+Bu modellerin önemli bir avantajı yorumlanabilirliktir, yani modelin bir tahmini neden yaptığının açıklanabilmesidir. Lineer modeller ve küçük karar ağaçları doğrudan okunabilir. Yüzlerce ağaçtan oluşan modellerde ise ek araçlar gerekir. Feature importance, hangi değişkenlerin model için genel olarak önemli olduğunu gösterir. Partial dependence, bir değişken değiştikçe tahminin ortalama nasıl değiştiğini ortaya koyar. SHAP ise her değişkenin tek bir tahmini ne kadar yukarı veya aşağı çektiğini hesaplar. Örneğin bir banka, bir kredi başvurusunun neden reddedildiğini SHAP ile açıklayabilir.
+
+Veri, modele verilmeden önce genellikle ön işlemeden geçirilir. Kategorik değişkenler one-hot encoding ile 0/1 sütunlarına çevrilir, eksik değerler doldurulur (imputation) ve sayısal değişkenler benzer ölçeğe getirilir (scaling). Hangi adımın gerektiği modele göre değişir: Ağaç tabanlı modeller ölçeklemeye ihtiyaç duymaz, XGBoost ve LightGBM ise eksik değerleri kendileri işleyebilir. Klasik modeller hızlı eğitildikleri, kolay devreye alındıkları ve açıklanabildikleri için şirketlerde hâlâ çok yaygın olarak kullanılır.
+
+Week Three:
+
+Kötü veri (bad data), yanlış, eksik, tutarsız, güncelliğini yitirmiş, tekrarlı, geçersiz veya yanlı olduğu için karar almayı olumsuz etkileyen veridir. Böyle bir veriyle yapılan analiz yanlış sonuca götürür, eğitilen model de verideki hataları öğrenir. Bu durum "çöp girerse çöp çıkar" (garbage in, garbage out) ilkesiyle özetlenir: Algoritma ne kadar güçlü olursa olsun, sonucun kalitesi verinin kalitesiyle sınırlıdır.
+
+Kötü verinin başlıca türleri şunlardır:
+
+- **Yanlış (inaccurate):** Değer gerçeği yansıtmaz. Örneğin 35 yaşındaki müşterinin yaşı 53 girilmiştir.
+- **Eksik (incomplete):** Gerekli bilgi yoktur. Örneğin müşterilerin bir kısmında gelir alanı boştur.
+- **Tutarsız (inconsistent):** Aynı bilgi farklı yerlerde farklı biçimde veya değerde bulunur. Örneğin şehir bir tabloda "İstanbul", diğerinde "IST" diye geçer.
+- **Güncel olmayan (outdated):** Bir zamanlar doğruydu ama artık değildir. Örneğin müşteri taşınmış, adresi değiştirilmemiştir.
+- **Tekrarlı (duplicate):** Aynı kayıt birden fazla kez yer alır. Örneğin bir sipariş iki kez kaydedilince toplam satış olduğundan yüksek görünür.
+- **Geçersiz (invalid):** Değer, tanımlı kurala veya formata uymaz. Örneğin yaş -5, tarih 32.13.2026 girilmiştir.
+- **Yanlı (biased):** Veri, temsil etmesi gereken kitleyi dengeli yansıtmaz. Örneğin tüm müşteriler hakkında sonuç çıkarmak için yalnızca gençlere anket yapılmıştır.
+
+Yanlış ve geçersiz veri birbirine karıştırılabilir. Yaşın -5 olması geçersizdir ve basit bir kuralla yakalanır. Yaşın 35 yerine 53 girilmesi ise kurala uyar ama yanlıştır, bu yüzden fark edilmesi daha zordur.
+
+Bad data refers to information that compromises decision-making because it is inaccurate, incomplete, inconsistent, outdated, duplicate, invalid or biased.
+
+Hatalı veriler, karar verme sürecini olumsuz etkileyen bilgileri ifade eder.
+
+The causes of bad data vary. Sometimes it stems(kök) from poor data architecture; other times it’s the result of human error. Regardless of origin, when organizations unintentionally use bad data, the consequences can range from minor inconveniences, such as sending tax documents to the wrong address, to severe risks such as regulatory noncompliance, reputational damage and financial losses.
+
+Kötü verinin nedenleri çeşitlidir. Bazen sorun zayıf veri mimarisinden kaynaklanır: Sistemler birbiriyle uyumsuzdur, aynı bilgi farklı yerlerde ayrı ayrı tutulur veya girişte kontrol yapılmaz. Bazen de neden insan hatasıdır: Bir çalışan rakamı yanlış yazar ya da bir alanı boş bırakır. Kaynağı ne olursa olsun, kurumlar farkında olmadan kötü veri kullandığında sonuçlar hafif aksaklıklardan ciddi risklere kadar uzanabilir. Vergi belgesinin yanlış adrese gönderilmesi görece küçük bir sorundur. Yasal düzenlemelere uyulmaması, kurumun itibarının zarar görmesi ve maddi kayıplar ise ağır sonuçlardır.
+
+**Terimler**
+
+- **Data architecture (veri mimarisi):** Verinin nasıl toplandığını, saklandığını, sistemler arasında nasıl aktığını ve kullanıldığını belirleyen genel tasarımdır. Örneğin müşteri adresi hem satış hem kargo sisteminde ayrı tutuluyorsa, biri güncellenince diğeri eski kalabilir.
+- **Human error (insan hatası):** Yanlış yazma, unutma veya yanlış seçim gibi insan kaynaklı hatalardır.
+- **Regulatory noncompliance (mevzuata uyumsuzluk):** Kurumun uymak zorunda olduğu yasa ve düzenlemelere uymamasıdır. Örneğin KVKK, kişisel verilerin doğru ve gerektiğinde güncel tutulmasını ister. Buna uymamak para cezasına yol açabilir.
+- **Reputational damage (itibar kaybı):** Müşterilerin ve kamuoyunun kuruma güveninin azalmasıdır. Örneğin bir banka, müşterilerine yanlış borç bildirimi gönderirse güven kaybeder.
+- **Financial losses (maddi kayıplar):** Ceza, yanlış yatırım veya kaybedilen müşteri gibi nedenlerle oluşan para kaybıdır.
+
+**Kelime notu:** *Stem* isim olarak "gövde, sap" veya dilbilgisinde "kelime kökü/gövdesi" demektir. Burada ise fiildir: **stem from**, "-den kaynaklanmak" anlamına gelir. *The error stems from missing data.* (Hata eksik veriden kaynaklanıyor.)
+
+Önce iki kelimeyi vereyim, gerisi kolay. "stems from" = bir şeyden kaynaklanır, ileri gelir (stem aslında "sap, gövde" demek; mecazi olarak "bir şeyin kökünden çıkmak").
+
+Kötü veri ya sistemsel (mimari) ya da insani hatadan doğar ve sebebi ne olursa olsun, küçük aksaklıklardan ağır yasal/itibari/mali sonuçlara kadar zarar verebilir. Bu da son konuştuğumuz veri kalitesi konusunun "peki bozuk veri neye mal olur" tarafı.
+
+A unique danger of bad data lies in its stealth(gizlilik). Unlike a system outage, the effects of bad data can go undetected until significant damage is done. Organizations can unknowingly operate on bad data for years. For example, a sales team would notice immediately if their Salesforce dashboard didn’t load, but it would take them much longer to realize that the data displayed was wrong.
+
+Önce anahtar kelimeler: "lies in" = bir şeyde yatar, ona dayanır (buradaki "lie" geçen gün konuştuğumuz "uzanmak/bulunmak" anlamındaki lie, "yatmak"tan geliyor). "stealth" = gizlilik, sinsilik, fark edilmeden iş görme. "outage" = kesinti, sistemin çökmesi/durması. "undetected" = fark edilmeden, tespit edilmeden.
+
+Sistem çökmesi gürültülüdür, hemen belli olur, herkes anında görür. Kötü veri ise sessizdir; sistem sorunsuz çalışıyormuş gibi görünür, panolar yüklenir, raporlar gelir, ama içindeki sayılar yanlıştır. Bu yüzden çok daha tehlikelidir, çünkü kimse alarma geçmeden arka planda yıllarca hatalı kararlar alınmasına yol açabilir.Kötü verinin en tehlikeli yanı sinsiliğidir.
+
+Büyük veri hacmi hızla artıyor ve yöneticiler hem yapay zekâ sistemlerini beslemek hem de karar almak için veriye giderek daha fazla güveniyor. Bu nedenle veri kalitesini en üst düzeye çıkarmak her zamankinden daha önemlidir. Kötü veriyle eğitilen bir model, hatalı sonuçları çok sayıda karara hızla yayabilir. Kurumlar bu riski üç yolla azaltır: güçlü veri yönetişimi, veri kalitesi yönetimi ve veri gözlemlenebilirliği araçları. Bunlar sayesinde veri, şirketi büyüten bir varlık olur. Aksi halde fark edilmeden zarar biriktiren bir yüke dönüşebilir.
+
+**Terimler**
+
+- **Big data (büyük veri):** Geleneksel araçlarla işlenmesi zor olacak kadar büyük, hızlı akan veya çeşitli veridir. Örneğin bir e-ticaret sitesindeki milyonlarca günlük tıklama kaydı.
+- **Data governance (veri yönetişimi):** Veriden kimin sorumlu olduğunu, kimin erişebileceğini ve hangi kurallara uyulacağını belirleyen çerçevedir. Örneğin "müşteri verisinin sahibi satış ekibidir, telefon numarasını yalnızca yetkililer görebilir."
+- **Data quality management (veri kalitesi yönetimi):** Verinin doğru, eksiksiz ve tutarlı kalması için yapılan düzenli çalışmalardır. Örneğin tekrarlı kayıtları silmek veya geçersiz yaşları engellemek.
+- **Data observability (veri gözlemlenebilirliği):** Verinin ve veri akışlarının durumunu sürekli izleyip sorunları erken fark etmektir. Örneğin her gün 10.000 satır gelen tabloya bugün 200 satır gelirse sistem uyarı verir.
+- **Data asset (veri varlığı):** Kurum için değer taşıyan tablo, veri seti veya rapor gibi veri kaynaklarıdır.
+- **Invisible liability (görünmez yük):** *Liability*, muhasebede "borç, yükümlülük", burada ise "risk yaratan yük" demektir. *Asset* kelimesinin karşıtı olarak kullanılmıştır.
+
+İlk üç kavramın farkı kısaca şöyledir: **Yönetişim** kuralları koyar, **kalite yönetimi** bu kurallara göre veriyi düzeltir ve korur, **gözlemlenebilirlik** ise bir şey bozulduğunda haber verir.
+
+**Kelime notu:** *Skyrocket* "hızla fırlamak, çok artmak", *rely on* "-e güvenmek, dayanmak", *fuel growth* ise "büyümeyi beslemek, hızlandırmak" demektir.
+
+Types of bad data
+Bad data can be broadly categorized using the key dimensions of data quality:
+
+Inaccurate data
+Incomplete data
+Inconsistent data
+Outdated data
+Duplicate data
+Invalid data
+Biased data
+
+Veri setindeki büyük boşluklar, yani çok sayıda eksik değer, analizde yanlılığa (bias) yol açabilir. Çünkü analiz yalnızca **elde kalan veriye** dayanır. Eksik kalanlar mevcut olanlardan sistematik olarak farklıysa kalan veri gerçek kitleyi temsil etmez ve sonuç belli bir yöne kayar.
+
+**Örnek:** 10 kişiye geliri soruluyor. 5 kişi 30.000 TL, 5 kişi 100.000 TL kazanıyor, yani gerçek ortalama 65.000 TL. Yüksek gelirli 4 kişi soruyu boş bırakırsa kalan 6 kişinin ortalaması yaklaşık 41.700 TL çıkar. Hesap doğrudur ama sonuç yanıltıcıdır, çünkü boşluklar rastgele dağılmamış, tek bir grupta toplanmıştır.
+
+**Asıl belirleyici olan, verinin neden eksik olduğudur:**
+
+- **Tamamen rastgele eksik (MCAR):** Eksiklik hiçbir şeye bağlı değildir. Örneğin sistem arızası rastgele kayıtları silmiştir. Genelde yanlılık yaratmaz ama veri azaldığı için sonuçların belirsizliği artar.
+- **Rastgele eksik (MAR):** Eksiklik, elimizdeki başka bir değişkenle açıklanabilir. Örneğin gençler gelir sorusunu daha sık boş bırakır ve yaş bilgisi elimizdedir. Yaş hesaba katılarak yanlılık azaltılabilir.
+- **Rastgele olmayan eksik (MNAR):** Eksiklik, eksik değerin kendisine bağlıdır. Yukarıdaki örnekte insanlar gelirleri yüksek olduğu için cevap vermemiştir. Düzeltmesi en zor durum budur.
+
+**Boşluğun büyüklüğü neden önemli?** Eksiklik rastgele değilse, oran arttıkça sapma da genelde büyür. Verinin %1'i eksikse etki çoğunlukla sınırlıdır, %40'ı eksikse sonuç ciddi biçimde kayabilir. Ayrıca boşlukları doldurma yöntemi de yanlılık yaratabilir: Çok sayıda boşluğu ortalamayla doldurmak, veriyi olduğundan daha az değişken gösterir ve değişkenler arasındaki ilişkileri zayıflatır.
+
+**Kelime notu:** *Gap* "boşluk", *introduce bias* ise "yanlılığa yol açmak" demektir. Buradaki *introduce* "tanıtmak" anlamında değildir.
+
+Inaccurate data
+Data accuracy measures how closely data reflects true, real-world events and values. When data is inaccurate, it contains errors and is unreliable for decision-making. For instance, inaccurate customer data (such as data points about pricing) can distort a company’s understanding of its audience and lead to misguided actions that erode customer satisfaction rates.
+
+Incomplete data
+Incomplete data is missing necessary records and values—gaps that impact data processing and data analysis. A large gap can even introduce bias, as analysis results may not be representative of the true dataset. For example, if most of the entries in a customer database are missing contact information, sales teams will miss opportunities to engage their customers.
+
+Inconsistent data (tutarsız veri), aynı bilginin veri içinde birbiriyle çelişen ya da uyumsuz şekillerde bulunması demektir. Yani veri kendi içinde bir uyum/mantık bütünlüğü taşımıyordur. Bunu daha önce konuştuğumuz yapısal hatalarla (structural errors) karıştırma; akraba ama biraz daha geniş bir kavram. Birkaç türünü somutlaştırayım.
+
+Birinci tür, **biçimsel tutarsızlık.** Aynı şeyin farklı formatlarda yazılması. Hatırla, inconsistent formats konusunu işlemiştik; tarihlerin bir yerde "01/05/2024" başka yerde "2024-05-01" yazılması, "İstanbul" ile "istanbul"un karışık durması gibi. Bu, tutarsız verinin en yaygın yüzü.
+
+İkinci tür, **mantıksal/çelişkili tutarsızlık.** Veri içindeki iki bilgi birbiriyle çelişir. Mesela bir kaydın "doğum tarihi 1990" ama "yaş 65" yazıyorsa, bu ikisi aynı anda doğru olamaz. Ya da "şehir: İzmir" ama "posta kodu: İstanbul'a ait" ise çelişki vardır. Burada format sorunu yok, doğrudan bilgiler birbirini tutmuyor.
+
+Üçüncü tür, **birim/ölçek tutarsızlığı.** Aynı sütunda farklı birimler karışmıştır. Mesela boy sütununda bazı kayıtlar santimetre (175), bazıları metre (1.75) cinsindense, sayılar aynı şeyi ölçse de tutarsızdır. Para biriminde kimi satır TL kimi dolar olması da aynı sorun.
+
+Dördüncü tür, **kopya/çelişen kayıtlar (duplicates).** Aynı varlık veride birden fazla kez, üstelik farklı bilgilerle yer alır. Mesela aynı müşteri iki kez kaydedilmiş ama birinde telefonu farklı yazılmışsa, hangisinin doğru olduğu belirsizdir; veri kendi içinde tutarsızdır.
+
+Neden önemli? Çünkü model veriyi olduğu gibi okur ve tutarsızlığı "gerçek" sanar. "İstanbul" ile "istanbul"u iki ayrı şehir, santimetre ile metreyi aynı ölçekte sayılar zanneder; çelişen kayıtlar da onu yanıltır. Bu da daha önce konuştuğumuz "garbage in, garbage out" ilkesine bağlanır: tutarsız veriyle eğitilen model güvenilmez sonuçlar üretir. Çözümü de veri temizleme aşamasında bu tutarsızlıkları yakalayıp standart bir biçime/mantığa oturtmaktır.
+
+Tek paragrafta: Inconsistent data, aynı bilginin veri içinde çelişen ya da uyumsuz şekillerde bulunmasıdır; bu biçimsel farklılık (farklı tarih/yazım formatları), mantıksal çelişki (doğum tarihiyle yaşın tutmaması), birim karışıklığı (cm ile m'nin aynı sütunda olması) ya da çelişen kopya kayıtlar şeklinde ortaya çıkabilir. Model bu tutarsızlıkları gerçek sanıp yanlış öğrendiği için, veri temizleme aşamasında bunların tek bir tutarlı biçime getirilmesi gerekir.
+
+Tutarsız veriler standartlaştırılmamıştır ve farklı veri kümeleri ile sistemler arasında büyük ölçüde uyumsuzdur. Tarih biçimleri, adlandırma kuralları ve ölçü birimlerinde görülen farklılıklar, kullanıcılar arasında kafa karışıklığına yol açabilir, belirli platformlar içinde veri siloları oluşturabilir ve raporlama veya analizlerde hatalara neden olabilir.
+
+Soru : Hocam diyelim ki column içindeki verilerden birinde Erkek , erkek , E  ve Man yazılmış . Şimdi hangi bad data türüne girecek ?
+
+Bu **tutarsız (inconsistent)** veridir. Dört değer de aynı şeyi anlatıyor ama farklı biçimlerde yazılmış: büyük/küçük harf farkı (Erkek, erkek), kısaltma (E) ve dil farkı (Man).
+
+**Neden sorun yaratır?** Bilgisayar bunları dört ayrı kategori sayar. Erkek sayısını sorduğunda sonuç dörde bölünür, one-hot encoding yaptığında da tek sütun yerine dört sütun oluşur.
+
+**Diğer türlerle farkı:**
+- **Yanlış değil:** Kişi gerçekten erkekse bilgi doğrudur, yalnızca yazımı farklıdır.
+- **Tekrarlı değil:** Tekrarlı veri, aynı *kaydın* birden fazla kez bulunmasıdır. Burada farklı kişilerin kayıtları var.
+- **Geçersiz de olabilir:** Sütun için "yalnızca Erkek veya Kadın yazılabilir" gibi bir kural tanımlıysa `erkek`, `E` ve `Man` bu kurala uymadığı için aynı zamanda geçersiz sayılır. Yani bir veri birden fazla türe girebilir.
+
+**Pandas ile düzeltme:**
+
+```python
+# Önce hangi yazımların olduğuna bak
+print(df["cinsiyet"].value_counts(dropna=False))
+
+# Boşlukları sil, küçük harfe çevir, tek biçime eşle
+mapping = {"erkek": "Erkek", "e": "Erkek", "man": "Erkek",
+           "kadın": "Kadın", "k": "Kadın", "woman": "Kadın"}
+
+temiz = df["cinsiyet"].str.strip().str.lower()
+df["cinsiyet"] = temiz.map(mapping)
+
+# Eşleşmeyen değer kaldı mı?
+print(temiz[df["cinsiyet"].isna()].unique())
+```
+
+`map`, sözlükte olmayan değerleri `NaN` yapar. Son satır bu yüzden önemli: Unuttuğun bir yazım (örneğin "Bay") varsa burada görürsün ve sözlüğe eklersin.
+
+Bu işleme **standartlaştırma** denir. Sayısal değişkenlerdeki ölçekleme yöntemi olan standardization (z-score) ile karıştırma, adları benzese de farklı şeylerdir.
+
+Outdated data
+Outdated data is information that is no longer current, which can cause decision-makers to use irrelevant information that does not represent real-world conditions. Data freshness is a metric that indicates how often database information is updated. Significantly long gaps between updates can result in data staleness.
+
+Duplicate data
+Duplicate data (or redundant data) refers to repeated entries in a dataset—unique data only appears once. It can skew analysis by overrepresenting certain data values or trends. (It’s important to note that there are use cases for intentional data redundancy in database design to help ensure high availability, data integrity and consistency.
+
+Data integrity and consistency:
+
+Bu iki kavram birbirine yakın ama farklı şeyleri vurgular, kısaca ayırayım.
+
+Data integrity (veri bütünlüğü), verinin doğru, eksiksiz ve güvenilir olması; yani yaşam döngüsü boyunca bozulmadan, kaybolmadan ve yetkisiz değişmeden kalmasıdır. Daha geniş bir kavramdır: verinin hem doğruluğunu hem güvenliğini hem de kurallara uygunluğunu kapsar. Mesela bir kaydın asıl hâliyle aynı kalması, izinsiz değiştirilmemesi data integrity meselesidir.
+
+Data consistency (veri tutarlılığı), aynı verinin farklı yerlerde birbiriyle uyumlu olmasıdır. Yani aynı bilgi iki ayrı tabloda, sistemde ya da kopyada çelişmemelidir. Mesela bir müşterinin adresi hem satış hem fatura sisteminde aynıysa veri tutarlıdır; biri güncellenip diğeri eski kalırsa tutarsızlık doğar.
+
+Aradaki fark şu: consistency, integrity'nin bir parçasıdır. Tutarlılık "kopyalar birbirini tutuyor mu" sorusuna bakar; bütünlük ise bunun yanında doğruluk, eksiksizlik ve güvenliği de kapsayan daha büyük şemsiyedir. Yani her tutarlı veri bütünlüklü olmayabilir (uyumlu ama yanlış olabilir), ama bütünlüğü sağlam bir sistem tutarlılığı da içerir.
+
+Tutarlılık genellikle bütünlüğün bir parçası olarak görülür. Tutarlılık, "Aynı bilgi her yerde aynı değerde ve biçimde mi?" sorusuna bakar. Bütünlük ise bunun yanında doğruluğu, eksiksizliği, tablolar arası ilişkilerin sağlamlığını ve verinin izinsiz değişikliğe karşı korunmasını da kapsar. Bu yüzden tutarlı bir veri her zaman bütünlüklü değildir: Bir bilgi her yerde aynı olabilir ama yanlış olabilir.
+
+**Data integrity (veri bütünlüğü)**, verinin oluşturulmasından silinmesine kadar doğru, eksiksiz ve güvenilir kalması, yetkisiz veya hatalı biçimde bozulmamasıdır. Örnekler:
+- Her müşterinin benzersiz bir ID'si vardır, iki müşteri aynı ID'yi alamaz.
+- Siparişler tablosundaki her müşteri ID'si, müşteriler tablosunda gerçekten bulunur. Olmayan bir müşteriye ait sipariş, bütünlüğün bozulduğunu gösterir.
+- Veri aktarılırken kayıt kaybolmaz, yetkisiz biri değerleri değiştiremez.
+
+**Data consistency (veri tutarlılığı)**, aynı bilginin bulunduğu her yerde birbiriyle çelişmemesi ve aynı biçimde ifade edilmesidir. Örnekler:
+- Müşterinin adresi satış ve kargo sistemlerinde aynıdır.
+- Cinsiyet sütununda her yerde "Erkek" yazar; "E", "erkek", "Man" karışık kullanılmaz.
+
+**Veri bütünlüğü ile veri tutarlılığı arasındaki farklar**
+
+- **Sorduğu soru:** Bütünlük, "Bu veriye güvenebilir miyim, bozulmuş mu?" sorusuna cevap arar. Tutarlılık ise "Aynı bilgi her yerde aynı mı?" sorusuyla ilgilenir.
+
+- **Kapsam:** Bütünlük daha geniş bir kavramdır; verinin doğruluğunu, eksiksizliğini, tablolar arasındaki ilişkilerin sağlamlığını ve verinin bozulmaya karşı korunmasını içerir. Tutarlılık daha dardır; yalnızca değerlerin ve biçimlerin birbiriyle uyuşmasına bakar.
+
+- **Tipik sorun:** Bütünlük sorununa örnek, siparişler tablosunda var olmayan bir müşteriye bağlı sipariş bulunmasıdır. Tutarlılık sorununa örnek ise aynı müşterinin adresinin satış ve kargo sistemlerinde farklı görünmesidir.
+
+- **Nasıl sağlanır:** Bütünlük, her kaydı benzersiz kılan primary key, tablolar arasındaki bağı koruyan foreign key, erişim yetkileri ve yedekleme ile sağlanır. Tutarlılık ise herkesin aynı veri formatını kullanması ve sistemlerin birbiriyle senkronize edilmesiyle sağlanır.
+
+Tutarlılık genellikle bütünlüğün bir parçası sayılır. Tutarsız veri bütünlüğü zayıflatır, ama **tutarlı olan veri her zaman doğru değildir**. Örneğin müşterinin yaşı iki sistemde de 53 yazıyor ama gerçekte 35 ise veri tutarlıdır, yine de yanlıştır.
+
+**Not:** Veritabanlarındaki ACID kısaltmasında geçen *consistency* biraz farklıdır. Orada, her işlemin (transaction) veritabanını tanımlı kurallara uygun bir durumda bırakması anlamına gelir. Bu anlamıyla bütünlük kavramına daha yakındır.
+
+Güvenliği de kapsar" ifadesi fazla geniş. Bütünlük, güvenliğin yalnızca verinin izinsiz değiştirilmesini veya bozulmasını önleme kısmıyla ilgilidir. Verinin izinsiz okunması ise gizlilik (confidentiality) konusudur. Siber güvenlikten bildiğin CIA üçlüsünde de bu ikisi ayrıdır: Müşteri listesi sızdırılır ama değiştirilmezse gizlilik bozulur, bütünlük bozulmaz.
+Tutarlılık yalnızca kopyalar arasında aranmaz. Tek bir sütunun içinde de tutarsızlık olabilir. "Erkek, erkek, E, Man" örneğinde ikinci bir sistem yoktur ama veri yine tutarsızdır.
+"Consistency, integrity'nin bir parçasıdır" yaygın bir yaklaşımdır ama tek tanım değildir. Bazı veri kalitesi kaynakları ikisini ayrı boyutlar olarak ele alır ve bütünlüğü daha çok tablolar arası ilişkilerin sağlamlığı olarak tanımlar.
+
+Invalid data
+
+Invalid data (geçersiz veri), tanımlı kurallara, beklenen biçime ya da mantıksal sınırlara uymayan veridir. Yani değer, o alanda olması gereken çerçevenin dışına çıkmıştır; teknik olarak orada durur ama geçerli değildir.
+
+Birkaç tipik türü var. Birincisi, mantıksal sınır ihlali: yaş sütununda "-5" ya da "200" gibi imkânsız değerler, ya da yüzde sütununda "150" olması. İkincisi, biçim ihlali: e-posta alanında "@" içermeyen bir metin, telefon alanında harf bulunması gibi beklenen formata uymayan değerler. Üçüncüsü, izin verilen küme dışı değer: cinsiyet sütununda yalnızca "K/E" beklenirken "X" yazması, ya da tanımlı kategoriler dışında bir etiket. Dördüncüsü , yanlış veri tipi: sayısal olması gereken bir alanda metin bulunması.
+
+Daha önce konuştuğumuz kavramlarla ilişkisini netleştireyim, çünkü hepsi veri kalitesi ailesinden ama farklılar. Missing data değerin hiç olmamasıydı; invalid data ise değer vardır ama yanlıştır/kuralsızdır. Inconsistent data verinin kendi içinde çelişmesiydi; invalid data ise tek bir değerin tek başına geçersiz olmasıdır (başka bir veriyle çelişmesine gerek yok, kendisi zaten kural dışı). Mesela "yaş: -5" hiçbir şeyle kıyaslanmadan geçersizdir, çünkü yaş negatif olamaz.
+
+Soru : Yaş sütununda 250 girilmesi invalid data mı olur yoksa başka bir şekilde mi ifade edliri ?
+
+Evet, en uygun ifade **geçersiz (invalid)** veridir. Yaş için makul bir aralık vardır (örneğin 0-120) ve 250 bu kuralın dışında kalır. Bu tür kurala **aralık kontrolü (range check)** denir.
+
+Aynı değer başka şekillerde de ifade edilebilir:
+
+- **Yanlış (inaccurate):** Kimse 250 yaşında olamayacağı için değer gerçeği de yansıtmaz. Yani 250 hem geçersiz hem yanlıştır. Tersi her zaman doğru değildir: 35 yerine 53 girilmesi yanlıştır ama geçerli aralıktadır.
+- **Aykırı değer (outlier):** 250, diğer yaşlardan çok uzak olduğu için istatistiksel olarak aykırı değerdir. Ama her aykırı değer hatalı değildir: 102 yaşındaki bir müşteri aykırı değer olabilir, yine de gerçek ve geçerlidir.
+
+**Ne yapılır?** Önce doğru değer kaynaktan bulunmaya çalışılır, çünkü 250 aslında 25 olabilir. Ancak tahmine dayanarak 25 yazmak doğru olmaz. Doğrusu bulunamıyorsa değer eksik (NaN) sayılır ve diğer eksik veriler gibi ele alınır:
+
+```python
+gecersiz = df["yas"].notna() & ~df["yas"].between(0, 120)
+print(df[gecersiz])             # önce incele
+df["yas"] = df["yas"].mask(gecersiz)  # sonra NaN yap
+```
+
+Düzeltilmezse ortalamayı da bozar: 20, 30 ve 40 yaşlarının ortalaması 30'dur, listeye 250 eklenince 85'e çıkar.
+
+What causes bad data?
+There is no one root cause of bad data. It can arise from technology, processes or people—and typically, it’s a combination of several. Some common causes of poor data quality include:
+
+System failures
+Data decay
+Unreliable data collection
+Weak data governance
+Human error
+Data integration or migration breakdowns
+
+How to prevent bad data
+In a perfect world, bad data would be caught at the source and never reach downstream systems or data analytics workflows. In reality, however, data quality can degrade at any point of its lifecycle and for many different reasons.
+
+Preventing bad data at all stages requires a comprehensive strategy that addresses risks at every phase. This strategy can incorporate the following practices:
+
+Governance(denetim,yönetim) and strategy
+Establishing strong data governance is a critical first step in preventing bad data. It defines and enforces the policies, standards and procedures needed to maintain accurate, high-quality data through its lifecycle. Robust governance frameworks can help organizations identify and address inaccuracies before they influence decision-making and operational efficiency.
+
+Effective data governance should complement and enhance an organization’s broader data strategy. It typically works alongside other disciplines—such as data management, data security and data architecture—to keep data consistent and reliable.
+
+Cleansing and remediation(iyileştirme)
+
+With data errors and their root causes identified, bad data must then be corrected. Data cleansing processes work to address common data quality issues such as duplicate records, missing values, inconsistencies, syntax errors, irrelevant data and structural errors. Common techniques include standardization, addressing outliers and missing values, deduplication and data validation.
+
+Week Four:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
