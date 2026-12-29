@@ -492,13 +492,11 @@ Birinci grup, **silme (deletion).** İki türü var. Satır silme (listwise dele
 
 İkinci grup, **doldurma (imputation).** Burada eksik değerleri makul tahminlerle yerine koyarsın. En basit yöntemler istatistiksel doldurmadır: sayısal sütunlarda ortalama (mean) ya da medyan ile, kategorik sütunlarda en sık görülen değer (mode) ile doldurma. Burada önemli bir nüans: eğer sütunda aykırı değerler varsa ortalama yerine medyan kullan, çünkü ortalama outlier'dan etkilenip yanıltır (bu, robust scaling'de konuştuğumuz mantığın aynısı). Bu basit yöntemler hızlıdır ama dağılımı bir miktar bozar, çünkü tüm eksikleri tek bir değere eşitlersin.
 
+Daha gelişmiş doldurma yöntemleri de var. Tahmine dayalı doldurma (model-based imputation), eksik değeri diğer sütunları kullanarak bir modelle tahmin eder; mesela KNN imputation, eksik kaydın en benzer komşularına bakıp onların değerinden doldurur. Bu özellikle MAR'da çok işe yarar, çünkü MAR'da eksikliği açıklayan başka sütunlar vardır ve model tam da onları kullanır. Hatırla, hastane örneğinde yaşa bakıp tansiyonu tahmin edebiliyorduk; işte model-based imputation bunu yapar.
 
+Şimdi tipe göre stratejiyi bağlayalım, çünkü asıl önemli kısım bu. MCAR ise: eksik rastgele olduğu için silme de doldurma da güvenli, oran düşükse sil, yüksekse ortalama/medyan ile doldur. MAR ise: eksikliği başka sütunlar açıkladığı için doldurma tercih et, özellikle KNN ya da model-based imputation gibi diğer değişkenleri kullanan yöntemler en iyisidir; satır silmekten kaçın çünkü yanlılık yaratır. MNAR ise: en zoru, çünkü eksikliğin sebebi göremediğin değerin kendisinde. Burada basit doldurma da silme de yanıltır. Genelde ya alan bilgisiyle özel bir modelleme yaparsın, ya da "bu değer eksikti" bilgisinin kendisini bir özellik olarak eklersin (missing indicator); çünkü MNAR'da eksik olmanın kendisi bilgi taşır (kilosunu gizleyen kişi muhtemelen yüksek kilolu).
 
-
-
-
-
-
+Son olarak hayati bir uygulama kuralı, çünkü daha önce data leakage'i konuştuk: doldurma parametrelerini (ortalama, medyan vb.) yalnızca eğitim verisinden hesaplarsın, sonra hem train'e hem test'e aynısını uygularsın. Yani train'in ortalamasıyla test'in eksiklerini doldurursun, test'in kendi ortalamasını kullanmazsın. scikit-learn'de bunun için `SimpleImputer` ya da `KNNImputer` kullanırsın ve tıpkı scaler gibi `fit` sadece train'de, `transform` her ikisinde olur.
 
 
 
