@@ -365,45 +365,132 @@ Küçük bir terim uyarısı: buradaki "standardization" kelimesi "biçimsel sta
 
 Tek paragrafta toparlarsak: Yapısal hatalar, verinin içeriğinin değil biçiminin bozuk olduğu durumlardır; tutarsız biçimler (aynı bilginin farklı yazımları), yanlış veri tipleri (sayının metin olarak tutulması gibi) ve yanlış etiketlenmiş kategoriler (aynı kategorinin farklı isimlerle görünmesi) bunların üç ana türüdür. Çözüm standardizasyondur, yani tüm bu tutarsızlıkları tek bir ortak biçime sokmak; böylece her özellik kendi içinde tutarlı olur ve model veriyi yanlış yorumlamaz.
 
+**Inconsistent formats** biçim/format meselesidir. Değer aslında doğrudur, sadece yazım kalıbı farklıdır. Tarih örneği en net olanı: "01/05/2024" ile "2024-05-01" aynı tarihtir, hiçbiri yanlış değildir, sadece formatları farklıdır. Burada bir "kategori" yoktur; sürekli/biçimsel bir verinin (tarih, telefon, para, ölçü) farklı kalıplarda yazılması söz konusudur. Sorun değerin kendisinde değil, sunuluş biçimindedir.
 
+**Mislabeled categories** ise kategorik bir değişkendeki etiket meselesidir. Burada veri, sınırlı sayıda gruptan birine ait olmalıdır (cinsiyet, ülke, ürün tipi gibi) ve sorun, aynı kategoriye farklı etiketler verilmesi ya da etiketin yanlış olmasıdır. "Male", "M", "erkek" hepsi tek bir kategoriye işaret eder ama farklı etiketlenmiştir. Buradaki mesele bir formatlama kalıbı değil, kategori isimlendirmesinin tutarsızlığıdır.
 
+Soru : male yerien Female diye etiket girilmesi de male yerine m de girilmesi mislabeled categories mi olur ?
 
+Dar anlamıyla yalnızca ilki mislabeled olur:
 
+- **Male yerine Female girilmesi: evet, mislabeled (yanlış etiketleme).** Etiket kişiyi ait olmadığı kategoriye koyar, yani bilginin kendisi yanlıştır. Aynı zamanda **yanlış (inaccurate)** veridir.
+- **Male yerine M girilmesi: hayır, tutarsız etiketleme (inconsistent label).** M hâlâ erkeği anlatır, yani anlam doğrudur, yalnızca yazımı farklıdır. Bazı kaynaklar geniş anlamda bunu da "mislabeled categories" başlığına koyar.
 
+**Ayırt etmek için şunu sor:** "Bu etiketi okuyan biri doğru kategoriyi anlar mı?" Anlıyorsa tutarsız, yanlış kategoriyi anlıyorsa yanlış etiketlemedir.
 
+**Hangisi daha tehlikeli?** Genelde Female hatası, çünkü geçerli bir değer gibi görünür. `value_counts()` çalıştırdığında M hemen göze çarpar ve Male'e çevrilir. Yanlış girilmiş Female ise diğer Female kayıtlarının arasında kaybolur. Onu ancak kaynağa bakarak veya başka bir sütunla çeliştiğini görerek yakalayabilirsin.
 
+M'nin anlamından da emin olmak gerekir. Aynı sütunda `M` ve `F` varsa M büyük olasılıkla Male'dir, ama başka bir sütunda Medium veya Married anlamına gelebilir.
 
+Soru: **Mislabeled categories** ile çelişmiyor mu bu söylediğin ? 
 
+Özünde çelişmiyor, **fark terimin ne kadar geniş kullanıldığında.** Bu ifade *mislabeled categories* terimini geniş anlamda kullanıyor ve iki sorunu da içine alıyor: "aynı kategoriye farklı etiketler verilmesi **ya da** etiketin yanlış olması". Ben ise dar anlamı esas alıp yalnızca ikincisine mislabeled, birincisine tutarsız etiketleme dedim.
 
+| Örnek | Geniş anlam (bu ifade) | Dar anlam (benim ayrımım) |
+| Male yerine "M", "erkek" | Mislabeled | Tutarsız etiketleme |
+| Male yerine "Female" | Mislabeled | Mislabeled |
 
+İfade, ilk durum için kendisi de "kategori isimlendirmesinin **tutarsızlığı**" diyor. Yani sorunun ne olduğu konusunda aynı şeyi söylüyoruz, yalnızca başlık farklı.
 
+"Bu bir formatlama kalıbı değil" kısmı da makul bir ayrım yapıyor. Tutarsızlık iki yerde görülebilir:
+- **Formatta:** `27.12.2026` ve `2026-12-27` (tarihin yazım kalıbı farklı)
+- **Kategori adında:** `Male` ve `M` (grubun adı farklı)
 
+**Hangisini kullanmalısın?** Çalıştığın kaynak yapısal hataları "inconsistent formats, wrong data types, mislabeled categories" diye üçe ayırıyor. Bu sınıflandırmada "M / Male" sorununa en uygun yer üçüncü başlıktır, bu yüzden notlarında geniş anlamı kullanman tutarlı olur. Şunu yazman yeterli:
 
+> **Mislabeled categories (kategori etiketi hataları):** Kategorik bir değişkende etiketlerin tutarsız veya yanlış olmasıdır.
+> - **Tutarsız etiket:** Aynı kategori farklı adlarla yazılır ("Male", "M", "erkek"). Anlam doğrudur, tek ada eşlenerek düzeltilir.
+> - **Yanlış etiket:** Kayıt yanlış kategoriye konur (Male yerine "Female"). Anlam yanlıştır, kaynaktan kontrol edilmesi gerekir.
 
+Ayrımı netleştiren soru şu: veri kategorik mi, değil mi? Tarih, fiyat, telefon gibi şeyler kategori değildir, onların sorunu "format"tır. Cinsiyet, şehir, ürün tipi gibi sınırlı seçenekli şeyler kategoriktir, onların sorunu "label"dır. Yani inconsistent format daha çok sayısal/biçimsel alanlarda, mislabeled categories ise kategorik alanlarda görülür.
 
+İtiraf edeyim, pratikte sınır bazen bulanıklaşır. Mesela "İstanbul" vs "istanbul" örneği hem bir biçim tutarsızlığı (büyük-küçük harf) hem de aynı kategorinin farklı yazımı gibi görünebilir. Bu yüzden ikisini kafanda şöyle ayır: inconsistent format "doğru değer, yanlış kalıp" demektir; mislabeled category "aynı grup, farklı/yanlış isim" demektir. Çözümleri de farklıdır: formatı düzeltmek için ortak bir biçim kuralı uygularsın (tüm tarihleri YYYY-MM-DD yap), kategorileri düzeltmek için ise eş anlamlı etiketleri tek bir isimde birleştirirsin (M/erkek/Male → Male)
 
+Soru: Hocam missing value'dan kastımız sadece eksik olan değerler mi  ?
 
+Büyük ölçüde evet, ama "eksik" kelimesinin altında düşündüğünden daha fazlası var; çünkü bir değerin "eksik" sayılması her zaman hücrenin boş olması demek değil.
 
+Evet, **doğru**. Eksik değer (missing value), olması gereken bilginin elimizde bulunmamasıdır. Hücrenin boş olması bunun yalnızca bir görünümüdür. Hücre dolu görünse de içinde gerçek bilgi olmayabilir.
 
+**Eksik değerin görünümleri**
 
+- **Açık eksik:** Hücre boştur veya `NaN`, `None`, `NULL` içerir. Pandas bunları eksik olarak tanır.
+- **Gizli eksik (disguised missing):** Hücrede bir şey yazar ama anlamı "bilgi yok"tur:
+  - Metin: `"Bilinmiyor"`, `"-"`, `"?"`, boş metin `""` veya yalnızca boşluk `" "`
+  - Yer tutucu sayı: yaş için `-1`, `999`
+  - Anlamsız sıfır: kilo veya tansiyon için `0`
+  - Varsayılan tarih: doğum tarihi için `01.01.1900`
 
+Gizli eksikler daha tehlikelidir, çünkü `isna()` bunları saymaz ve hesaplara gerçek değer gibi girerler. Örneğin yaşlar 20, 30 ve 999 ise ortalama 25 yerine yaklaşık 350 çıkar.
 
+**Tersi de geçerlidir: Her boş hücre sorun değildir.** Evli olmayan birinin "eş adı" alanı boşsa bilgi kaybolmamıştır, o kişi için zaten geçerli değildir (not applicable). Aynı şekilde her `0` da eksik değildir: Çocuk sayısının 0 olması gerçek bir bilgidir. Karar verirken sütunun anlamına bakmak gerekir.
 
+```python
+import numpy as np
 
+# Gizli eksikleri NaN'a çevir
+df["sehir"] = df["sehir"].str.strip().replace(["", "-", "?", "Bilinmiyor"], np.nan)
+df["yas"] = df["yas"].replace([-1, 999], np.nan)
+df["kilo"] = df["kilo"].replace(0, np.nan)
 
+print(df.isna().sum())
+```
 
+Dönüşümü tüm tabloya değil sütun sütun uygula. Yoksa çocuk sayısındaki gerçek 0'ları da silersin.
 
+En temel hâliyle missing value, bir gözlemde olması gereken bir özelliğin değerinin bulunmaması demektir. Tabloda o hücre boştur. Mesela bir müşteri formunda "yaş" sütununda bazı satırlar doldurulmamıştır. Buraya kadar tam senin dediğin gibi, "eksik olan değer".
 
+Ama işin püf noktası şu: eksiklik her zaman boş hücre olarak görünmez. Bazen değer oradadır ama aslında "eksik"i temsil eder. Mesela bir sütunda yaş olarak "-1", "0", "999" gibi değerler vardır; bunlar gerçek yaş değil, "veri girilmedi" anlamına gelen yer tutuculardır. Ya da metinsel olarak "N/A", "unknown", "bilinmiyor", "-", boş string ("") yazılmıştır. Bunlar teknik olarak hücreyi doldurur ama anlamca eksiktir. Bu yüzden missing value avında sadece boş hücreleri değil, "eksikliği gizleyen sahte değerleri" de yakalaman gerekir; yoksa model "999 yaşında müşteri" gibi saçma bir şeyi gerçek sanır.
 
+İşin asıl önemli kısmı ise şu: missing value'da kritik olan sadece "eksik var mı" değil, "neden eksik" sorusudur. Çünkü eksikliğin sebebi, onu nasıl ele alacağını belirler. Bunun üç tipi vardır ve daha önce bunları karıştırdığını biliyorum, o yüzden net ayırayım:
 
+MCAR (Missing Completely At Random): değer tamamen rastgele eksik, hiçbir şeyle ilişkisi yok. Mesela bir sensör rastgele arızalanıp bazı ölçümleri kaçırmış. Burada eksiklik bilgi taşımaz.
 
+Eksikliğin sebebi başka bir şeyse MAR, eksik olan değerin kendisiyse MNAR. Örneklerle netleşecek.
 
+MAR(Missing At Random) için bir hastane örneği düşün. Bir veri setinde tansiyon ölçümleri var ama bazıları eksik. Baktığında görüyorsun ki eksik tansiyonların çoğu çocuk hastalara ait, çünkü o hastanede çocuklara rutin tansiyon ölçülmüyor. Burada tansiyonun eksik olması, hastanın **yaşına** (gözlemlenen başka bir değişken) bağlı; tansiyonun kendi değerine değil. Yani çocuk olduğu için ölçülmemiş, tansiyonu yüksek ya da düşük olduğu için değil. Eksikliğin sebebini başka bir sütun (yaş) açıklıyor, işte bu MAR. Güzel tarafı şu: yaş bilgisini bildiğin için bu eksikliği makul şekilde tahmin edip doldurabilirsin.
 
+Bir MAR örneği daha: bir ankette "maaş" sorusunu kadınlar erkeklerden daha sık boş bırakıyor olsun. Eğer boş bırakma oranı kişinin **cinsiyetine** bağlıysa ama maaşın kendi miktarına bağlı değilse, bu MAR'dır. Cinsiyet gözlemlenen bir değişken, ona dayanıp eksikliği modelleyebilirsin.
 
+MNAR(Missing Not At Random) için ise klasik örnek terazi. İnsanlardan kilolarını yazmalarını istiyorsun ve bazı kilolar eksik. Ama eksikliğin sebebi şu: fazla kilolu insanlar kilolarını **utandıkları için** yazmıyor. Yani kilonun eksik olması, doğrudan kilonun kendi değerine bağlı (yüksek olduğu için gizleniyor). Burada elindeki başka hiçbir sütun bu eksikliği tam açıklayamaz, çünkü eksikliğin sırrı tam da göremediğin o değerin içinde saklı. İşte bu yüzden MNAR en zorudur: eksik veriyi doldurmaya kalktığında yanılırsın, çünkü eksik olanlar sistematik olarak belli bir yönde (yüksek kilolar) ve sen bunu göremiyorsun.
 
+Tek cümlede farkı yakala: MAR'da "neden eksik?" sorusunun cevabı elindeki başka bir sütundadır (yaş, cinsiyet gibi) ve onu kullanıp telafi edebilirsin; MNAR'da ise cevap, göremediğin eksik değerin ta kendisindedir (yüksek kilo, düşük memnuniyet gibi), bu yüzden eksikliğin içinde gizli bir yanlılık vardır ve doldurması en risklisidir.
 
+Tek paragrafta toparlarsak: Missing value temelde "olması gereken bir değerin bulunmaması"dır, evet; ama bu sadece boş hücre değil, eksikliği gizleyen sahte değerler (999, N/A, "-") olarak da karşına çıkar. Daha da önemlisi, asıl mesele eksiğin var olması değil, neden eksik olduğudur (MCAR, MAR, MNAR), çünkü bu sebep, eksikliği silmen mi yoksa doldurman (imputation) mı gerektiğini ve nasıl yapacağını belirler.
 
+Missing values appear when some entries in a dataset are left blank, marked as NaN, None or special strings like "Unknown". If not handled properly, they can reduce accuracy, create bias and break algorithms that require complete data.
 
+Keeps models accurate
+Prevents bias
+Maintains sample size
+Allows correct use of ML algorithms
+
+Reasons Behind Missing Values in the Dataset
+Data can be missing from a dataset for several reasons and understanding the cause is important for selecting the most effective way to handle it. Common reasons for missing data include:
+
+Technical issues: Failed data collection or errors during data transmission.
+Human errors: Mistakes like incorrect data entry or oversights(dikkatsizlik) during data processing.
+Privacy concerns: Missing sensitive or personal information due to confidentiality policies.(Gizlilikle ilgili endişeler: Gizlilik politikaları nedeniyle hassas veya kişisel bilgilerin eksik olması.)
+Data processing issues: Errors that occur during data preparation.
+
+By identifying the reason behind the missing data, we can better assess its impact whether it's causing bias or affecting the analysis and select the proper handling method such as imputation or removal
+
+Representation of Missing Values in Datasets
+Missing values can appear in different forms, so using a consistent and well-documented format is important for clean data handling.
+
+Common representations include:
+
+Blank cells: Empty entries in spreadsheets or CSV files.
+Special values: Placeholders like "NA", "NaN", "NULL" or numbers such as -999.
+Codes or flags: Labels like "MISSING" or "UNKNOWN" to indicate specific types of missing data.
+
+While dealing with missing values is not our ultimate goal, it plays a critical role in data preprocessing steps and can help to significantly improve model performance. 
+
+Eksik veriyle başa çıkmanın yöntemleri temelde iki büyük gruba ayrılır: silmek ya da doldurmak. Hangisini seçeceğin, az önce belirlediğin tipe (MCAR/MAR/MNAR) ve eksik oranına bağlı.
+
+Birinci grup, **silme (deletion).** İki türü var. Satır silme (listwise deletion), eksik değer içeren tüm satırı atmaktır. Bunu yalnızca eksiklik MCAR ise (tamamen rastgele) ve eksik oran düşükse (kabaca %5'in altı) güvenle yapabilirsin; çünkü rastgele eksikse, sildiğin satırlar veriyi yanlı hale getirmez. Ama MAR ya da MNAR'da satır silmek tehlikelidir: mesela MNAR'daki kilo örneğinde, eksikleri silersen tüm yüksek kilolu insanları veriden atmış olursun ve veri sistematik olarak çarpılır. Sütun silme ise, bir sütunun çoğu eksikse (mesela %60+) o sütunu tamamen atmaktır; çünkü o kadar boş bir sütundan zaten güvenilir bilgi çıkmaz.
+
+İkinci grup, **doldurma (imputation).** Burada eksik değerleri makul tahminlerle yerine koyarsın. En basit yöntemler istatistiksel doldurmadır: sayısal sütunlarda ortalama (mean) ya da medyan ile, kategorik sütunlarda en sık görülen değer (mode) ile doldurma. Burada önemli bir nüans: eğer sütunda aykırı değerler varsa ortalama yerine medyan kullan, çünkü ortalama outlier'dan etkilenip yanıltır (bu, robust scaling'de konuştuğumuz mantığın aynısı). Bu basit yöntemler hızlıdır ama dağılımı bir miktar bozar, çünkü tüm eksikleri tek bir değere eşitlersin.
 
 
 
