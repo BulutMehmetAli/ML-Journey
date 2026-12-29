@@ -308,19 +308,62 @@ With data errors and their root causes identified, bad data must then be correct
 
 Week Four:
 
+Handling Structural Errors and handling missing values
 
+Structural errors include inconsistent formats, wrong data types and mislabeled categories. Standardization improves consistency across features.Bunu detaylı açıklar mısın ?
 
+**Yapısal hatalar (structural errors)**, verinin içerdiği bilgiden çok, o bilginin yazılış, saklanış veya etiketleniş biçimindeki hatalardır. Genellikle elle veri girişinden veya farklı kaynakların birleştirilmesinden doğar. Üç yaygın türü vardır:
 
+**1. Tutarsız formatlar (inconsistent formats):** Aynı tür bilgi farklı biçimlerde yazılır. Örneğin tarih bir satırda `27.12.2026`, diğerinde `2026-12-27` şeklindedir. `03/04/2026` gibi bir değer ise 3 Nisan da 4 Mart da olabilir, bu yüzden hatalı yorumlanabilir.
 
+**2. Yanlış veri tipleri (wrong data types):** Değer, olması gereken tipte saklanmaz. Örneğin fiyat sayı yerine metin olarak tutulursa ortalaması düzgün hesaplanamaz ve sıralama bozulur: Metin olarak `"100"`, `"20"`den önce gelir. Tersi de olur: Posta kodu `01010` sayıya çevrilirse baştaki sıfır kaybolur ve `1010` kalır.
 
+**3. Hatalı etiketlenmiş kategoriler (mislabeled categories):** Kategori adı yanlış veya farklı yazılır. "İstanbul", "istanbul" ve "Istnbul" üç ayrı şehir sayılır. Bir kaydın tamamen yanlış kategoriye konması da (elektronik ürünün "Giyim" olarak etiketlenmesi) bu gruptadır ve fark edilmesi daha zordur.
 
+**Standartlaştırma**, her sütun için tek bir biçim, tip ve kategori listesi belirleyip tüm değerleri buna uydurmaktır. Böylece gruplama, tablo birleştirme ve model eğitimi doğru çalışır.
 
+```python
+# Format: tarih biçimini açıkça belirt
+df["tarih"] = pd.to_datetime(df["tarih"], format="%d.%m.%Y", errors="coerce")
 
+# Tip: metni sayıya çevir
+df["fiyat"] = pd.to_numeric(df["fiyat"], errors="coerce")
 
+# Kategori: yazımları tek ada topla
+df["sehir"] = df["sehir"].str.strip().replace(
+    {"istanbul": "İstanbul", "Istnbul": "İstanbul"})
+```
 
+`errors="coerce"`, çevrilemeyen değerleri `NaN` veya `NaT` (eksik tarih) yapar. Bu yüzden dönüşümden önce ve sonra `df.isna().sum()` ile eksik sayısını karşılaştır. Sayı arttıysa bazı değerler beklediğin biçimde değildir.
 
+Bu metin, veri temizlemenin (data cleaning) önemli bir alt başlığını anlatıyor: yapısal hatalar. Hatırla, daha önce dataset bias ve veri kalitesini konuşmuştuk; işte yapısal hatalar, model eğitilmeden önce verinin "fiziksel/biçimsel" düzeyde bozuk olduğu durumlardır. İçeriğin yanlış olmasından çok, biçiminin tutarsız olmasıyla ilgilidir. Başlıktan başlayıp üç hata türünü tek tek açayım.
 
+Birincisi **inconsistent formats** (tutarsız biçimler). Aynı bilgi veride farklı kalıplarda yazılmıştır. Klasik örnek tarihlerdir: bir satırda "01/05/2024", başka satırda "2024-05-01", bir diğerinde "1 May 2024" yazıyordur. Üçü de aynı tarihi gösterir ama biçimleri farklı olduğu için bilgisayar bunları farklı şeyler sanar. Aynı şey metinlerde de olur: "İstanbul", "istanbul", "ISTANBUL", "İstanbul" hepsi aynı şehir ama farklı yazıldığı için model bunları dört ayrı kategori gibi görür. Para birimleri, telefon numaraları, ölçü birimleri de sık sık bu soruna düşer.
 
+İkincisi **wrong data types** (yanlış veri tipleri). Bir verinin olması gereken tipte değil, başka bir tipte saklanması. En sık görüleni, aslında sayı olması gereken bir sütunun metin (string) olarak tutulmasıdır. Mesela yaş sütununda "35" sayı değil de "35" metin olarak duruyorsa, üzerinde matematiksel işlem (ortalama, toplama) yapamazsın; model onu sayı gibi kullanamaz. Ya da tarih olması gereken bir sütun düz metin olarak durur, o zaman "iki tarih arası kaç gün" gibi hesapları yapamazsın. Veri tipi yanlışsa, o sütun teknik olarak orada ama işlevsel olarak kullanılamaz hâldedir.
+
+***
+Üçüncüsü **mislabeled categories** (yanlış etiketlenmiş kategoriler). Kategorik bir değişkende, aynı kategorinin farklı isimlerle yazılması ya da yanlış isimlendirilmesi. Mesela bir "cinsiyet" sütununda "Male", "M", "male", "erkek" değerleri karışık duruyorsa, bunlar aslında tek kategori olması gerekirken model bunları ayrı ayrı kategori sanar. Ya da bir ürün kategorisinde "elektronik" yazılması gerekirken yanlışlıkla "elektrik" yazılmıştır. Etiketin kendisi tutarsız ya da hatalı olduğu için kategori yapısı bozulur.
+
+Tamamen yanlış değil, ama şüphen yerinde: **İki farklı sorunu tek ad altında topluyor.** Ben de önceki açıklamamda "İstanbul / istanbul / Istnbul" örneğini aynı başlığa koymuştum, orada da bu ayrımı yapmak daha doğru olurdu.
+
+- **"Male", "M", "male", "erkek" → tutarsız etiketleme (inconsistent labels).** Etiketlerin hepsi doğru kategoriyi anlatır, yalnızca yazımları farklıdır. Daha önce konuştuğumuz tutarsız veri örneğinin aynısıdır.
+- **"Elektronik" yerine "elektrik" → yanlış etiketleme (mislabeling).** Etiket, kaydı başka bir kategoriye götürür. Dar anlamıyla *mislabeled* budur.
+
+Bazı kaynaklar iki durumu da geniş anlamda "mislabeled categories" başlığında toplar, çünkü ikisi de kategori yapısını bozar. Bu yüzden ifade kabul edilebilir, ama ayırmak daha nettir.
+
+**Ayrım neden önemli?** Çözümleri farklıdır. Tutarsız etiketler, yazımları tek ada eşleyerek (`map` veya `replace`) kolayca düzeltilir. Yanlış etikette ise "elektrik" de geçerli bir kategori olabilir, bu yüzden hatayı bulmak için ürünün kendisine veya kaynağa bakmak gerekir.
+
+Notlarına şöyle yazabilirsin:
+
+> **Kategori etiketi hataları:** İki şekilde görülür. **Tutarsız etiketlemede** aynı kategori farklı biçimlerde yazılır ("Male", "M", "male", "erkek") ve model bunları ayrı kategoriler sanar. **Yanlış etiketlemede** ise kayıt, ait olmadığı bir kategoriyle işaretlenir (elektronik bir ürünün "elektrik" olarak girilmesi). İlki yazımlar tek ada eşlenerek düzeltilir, ikincisi için doğru bilginin kaynaktan kontrol edilmesi gerekir.
+***
+
+Son cümle çözümü veriyor: **"Standardization improves consistency across features"** (standardizasyon, özellikler arası tutarlılığı artırır). Burada standardization, tüm bu tutarsız şeyleri tek bir ortak kurala/biçime sokmak demek. Bütün tarihleri tek formata çevirirsin, bütün şehir isimlerini küçük harfe indirip aynı yazıma getirirsin, sayısal sütunları gerçekten sayı tipine dönüştürürsün, "M/Male/erkek" gibi varyasyonları tek bir "Male" etiketinde birleştirirsin. Böylece her özellik (feature) kendi içinde tutarlı hâle gelir ve model veriyi doğru okuyabilir.
+
+Küçük bir terim uyarısı: buradaki "standardization" kelimesi "biçimsel standartlaştırma" anlamında kullanılmış. Bunu ileride istatistikte göreceğin "standardization" (veriyi ortalama 0, standart sapma 1 olacak şekilde ölçekleme, yani z-score) ile karıştırma. İkisi aynı kelime ama farklı şeyler; bu metindeki, veriyi ortak bir biçime/kurala sokmak anlamında.
+
+Tek paragrafta toparlarsak: Yapısal hatalar, verinin içeriğinin değil biçiminin bozuk olduğu durumlardır; tutarsız biçimler (aynı bilginin farklı yazımları), yanlış veri tipleri (sayının metin olarak tutulması gibi) ve yanlış etiketlenmiş kategoriler (aynı kategorinin farklı isimlerle görünmesi) bunların üç ana türüdür. Çözüm standardizasyondur, yani tüm bu tutarsızlıkları tek bir ortak biçime sokmak; böylece her özellik kendi içinde tutarlı olur ve model veriyi yanlış yorumlamaz.
 
 
 
